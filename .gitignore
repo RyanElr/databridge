@@ -30,12 +30,12 @@ next-env.d.ts
 # Journaux
 *.log
 npm-debug.log*
-logs/
+/logs/
 
 # Captures et binaires (build/icon.png reste suivi : la règle ne vise que la racine)
 /*.png
-captures/
-screenshots/
+/captures/
+/screenshots/
 *.dmg
 *.exe
 *.msi
