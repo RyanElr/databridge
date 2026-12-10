@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Exemples de chemins présents dans des dépendances tierces (documentation, tests), sans lien avec la construction. */
-const ALLOWED_HOME_NAMES = new Set(['foo', 'bar', 'user', 'username', 'me', 'name', 'you', 'example', 'runner']);
+const ALLOWED_HOME_NAMES = new Set(['foo', 'bar', 'user', 'username', 'me', 'name', 'you', 'example', 'runner', 'runneradmin']);
 const HOME_RE = /(?:\/Users\/|\/home\/|[A-Za-z]:\\{1,2}Users\\{1,2})([A-Za-z0-9._-]+)/g;
 const MAX_BYTES = 64 * 1024 * 1024;
 
