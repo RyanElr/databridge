@@ -1,0 +1,1 @@
+2026-12-10T11:29:24.434+0100	Failed: can't create session: failed to connect to mongodb://nosuchuser:p%40ss%3Aw%2Frd%25%23%3F%26%22'%5C%20%C3%A9@127.0.0.1:63295/?authSource=admin: connection() error occurred during connection handshake: auth error: sasl conversation error: unable to authenticate using mechanism "SCRAM-SHA-1": (AuthenticationFailed) Authentication failed.

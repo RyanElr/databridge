@@ -1,0 +1,8 @@
+2026-12-10T11:27:37.101+0100	writing `dbx_test_src.small` to "archive `all.gz`"
+2026-12-10T11:27:37.101+0100	writing `dbx_test_src.big` to "archive `all.gz`"
+2026-12-10T11:27:37.101+0100	writing `dbx_test_src.-dash` to "archive `all.gz`"
+2026-12-10T11:27:37.101+0100	writing `dbx_test_src.we ird*"c\b` to "archive `all.gz`"
+2026-12-10T11:27:37.103+0100	done dumping `dbx_test_src.small` (3 documents)
+2026-12-10T11:27:37.103+0100	done dumping `dbx_test_src.-dash` (1 document)
+2026-12-10T11:27:37.103+0100	done dumping `dbx_test_src.we ird*"c\b` (1 document)
+2026-12-10T11:27:37.401+0100	done dumping `dbx_test_src.big` (200000 documents)

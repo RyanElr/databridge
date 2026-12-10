@@ -1,0 +1,93 @@
+# Intégration continue : lint, types, tests unitaires et construction, à chaque push et pull request.
+#
+# - Les tests qui exigent mongodump / mongorestore (tests/tools et les suites `describeWithTools`)
+#   sont IGNORÉS proprement sur le runner : les MongoDB Database Tools n'y sont pas installés
+#   (suite marquée « SKIPPED (outils absents) », cf. tests/helpers/toolsAvailable.ts).
+# - Les tests d'intégration (replica sets mongodb-memory-server) sont dans une tâche séparée
+#   NON BLOQUANTE : ils téléchargent le binaire mongod sur le runner, ce qui n'a pas pu être
+#   vérifié hors réseau (disponibilité de la version 8.3.16 pour l'image Ubuntu).
+# Actions officielles `actions/*` uniquement. épinglées par SHA de commit complet (mises à jour par Dependabot).
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  # Les tests n'utilisent jamais le trousseau du système.
+  DATABRIDGE_SECRET_STORE: session
+
+jobs:
+  checks:
+    name: Contrôles (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22 : minimum exigé par `engines` (>=22.13, la dernière 22.x est installée) ; 24 : LTS recommandée.
+        node: ['22', '24']
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Vérification des types
+        run: npm run typecheck
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Construction
+        run: npm run build
+
+  integration:
+    name: Tests d'intégration (non bloquants)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # Non bloquant : dépend du téléchargement de mongod par mongodb-memory-server sur le runner.
+    continue-on-error: true
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests d'intégration
+        env:
+          # Autorise explicitement le téléchargement de mongod (interdit par défaut en local).
+          MONGOMS_RUNTIME_DOWNLOAD: 'true'
+        run: npm run test:integration

@@ -1,0 +1,62 @@
+# Dépendances et sorties de construction
+node_modules/
+.next/
+out/
+dist-electron/
+release/
+.tools/
+coverage/
+*.tsbuildinfo
+electron-builder.signed.json
+next-env.d.ts
+.eslintcache
+.cache/
+
+# Données locales de l'application (historique, sauvegardes, fichiers temporaires)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.archive.gz
+*.partial
+*.bson
+/data/
+/backups/
+/tmp/
+/children/
+
+# Journaux
+*.log
+npm-debug.log*
+logs/
+
+# Captures et binaires (build/icon.png reste suivi : la règle ne vise que la racine)
+/*.png
+captures/
+screenshots/
+*.dmg
+*.exe
+*.msi
+*.AppImage
+*.zip
+*.tgz
+
+# Secrets et certificats
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Éditeurs, système et outils locaux
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.cursor/

@@ -1,0 +1,10 @@
+2026-12-10T11:28:28.831+0100	preparing collections to restore from
+2026-12-10T11:28:28.833+0100	reading metadata for `dbx_test_dsth.huge` from "archive `huge.gz`"
+2026-12-10T11:28:28.863+0100	restoring `dbx_test_dsth.huge` from "archive `huge.gz`"
+2026-12-10T11:28:31.828+0100	dbx_test_dsth.huge  133MB
+2026-12-10T11:28:34.828+0100	dbx_test_dsth.huge  269MB
+2026-12-10T11:28:34.897+0100	dbx_test_dsth.huge  272MB
+2026-12-10T11:28:34.897+0100	finished restoring `dbx_test_dsth.huge` (1500000 documents, 0 failures)
+2026-12-10T11:28:34.897+0100	restoring indexes for collection `dbx_test_dsth.huge` from metadata
+2026-12-10T11:28:34.897+0100	index: &idx.IndexDocument{Options:bson.M{"name":"i_1", "v":2}, Key:bson.D{bson.E{Key:"i", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-12-10T11:28:35.805+0100	1500000 document(s) restored successfully. 0 document(s) failed to restore.

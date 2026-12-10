@@ -1,0 +1,236 @@
+# Construction des installeurs et création d'une version GitHub en BROUILLON.
+#
+# Déclenché UNIQUEMENT par une étiquette de version `vX.Y.Z` (ex. v0.1.0), qui doit correspondre
+# au champ `version` de package.json. Rien n'est publié automatiquement : la version est créée en
+# brouillon et doit être relue puis publiée à la main.
+#
+# - Un runner par système et par architecture : scripts/after-pack.mjs refuse l'empaquetage
+#   croisé (modules natifs du serveur propres à la machine de build).
+# - macOS : signature ad hoc par défaut. Si les cinq secrets CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID,
+#   APPLE_APP_SPECIFIC_PASSWORD et APPLE_TEAM_ID existent, signature Developer ID (runtime
+#   renforcé) et notarisation. Les secrets ne sont jamais affichés.
+# - Windows et Linux : non signés, EXPÉRIMENTAUX (jamais testés).
+# - Les tests (unitaires et d'intégration) ne sont pas lancés ici : voir ci.yml.
+# - Aucune expression `${{ }}` dans les scripts shell : les valeurs passent par `env`.
+# Actions officielles `actions/*` uniquement. épinglées par SHA de commit complet (mises à jour par Dependabot).
+
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  DATABRIDGE_SECRET_STORE: session
+
+jobs:
+  build:
+    name: Installeur ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            runner: macos-15
+            platform: mac
+            arch: arm64
+          - name: macos-x64
+            runner: macos-15-intel
+            platform: mac
+            arch: x64
+          - name: windows-x64
+            runner: windows-2022
+            platform: win
+            arch: x64
+          - name: linux-x64
+            runner: ubuntu-24.04
+            platform: linux
+            arch: x64
+    env:
+      EB_PLATFORM: ${{ matrix.platform }}
+      EB_ARCH: ${{ matrix.arch }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Vérifier l'étiquette et l'architecture
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::L'étiquette $GITHUB_REF_NAME ne correspond pas à la version v$version de package.json."
+            exit 1
+          fi
+          node_arch="$(node -p 'process.arch')"
+          if [ "$node_arch" != "$EB_ARCH" ]; then
+            echo "::error::Le runner est en $node_arch, la cible en $EB_ARCH : l'empaquetage croisé est refusé."
+            exit 1
+          fi
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      # Lint et tests unitaires : couverts par ci.yml sur le commit étiqueté. Ici, seulement les
+      # types (les tests unitaires supposent des droits de fichiers POSIX, jamais vérifiés sous Windows).
+      - name: Vérification des types
+        run: npm run typecheck
+
+      - name: Construire le serveur et la coque Electron
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run build:electron
+
+      - name: Empaqueter
+        env:
+          # Secrets transmis à l'étape macOS seulement ; vides ailleurs. Jamais affichés.
+          CSC_LINK: ${{ matrix.platform == 'mac' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.platform == 'mac' && secrets.CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ matrix.platform == 'mac' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.platform == 'mac' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ matrix.platform == 'mac' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          set -euo pipefail
+          args=("--$EB_PLATFORM" "--$EB_ARCH" --publish never)
+          if [ "$EB_PLATFORM" = mac ] \
+            && [ -n "$CSC_LINK" ] && [ -n "$CSC_KEY_PASSWORD" ] \
+            && [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_SPECIFIC_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            echo "Signature Developer ID et notarisation activées."
+            node scripts/ci-builder-config.mjs electron-builder.signed.json
+            args+=(--config electron-builder.signed.json)
+          else
+            if [ "$EB_PLATFORM" = mac ]; then
+              if [ -n "$CSC_LINK$CSC_KEY_PASSWORD$APPLE_ID$APPLE_APP_SPECIFIC_PASSWORD$APPLE_TEAM_ID" ]; then
+                echo "::warning::Secrets de signature incomplets : signature ad hoc, sans notarisation."
+              fi
+              echo "Signature ad hoc (application non notarisée)."
+            else
+              echo "Installeur non signé."
+            fi
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+          fi
+          npx --no-install electron-builder "${args[@]}"
+
+      - name: Contrôler l'absence de chemins de construction
+        run: node scripts/check-artifact-paths.mjs release
+
+      - name: Lister les installeurs
+        run: ls -l release/DataBridge-*
+
+      - name: Conserver les installeurs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: databridge-${{ matrix.name }}
+          path: |
+            release/DataBridge-*.dmg
+            release/DataBridge-*.zip
+            release/DataBridge-*.exe
+            release/DataBridge-*.AppImage
+            release/DataBridge-*.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  attest:
+    name: Attestation de provenance
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Récupérer les installeurs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: databridge-*
+          path: dist
+          merge-multiple: true
+
+      - name: Attester la provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/DataBridge-*.dmg
+            dist/DataBridge-*.zip
+            dist/DataBridge-*.exe
+            dist/DataBridge-*.AppImage
+            dist/DataBridge-*.deb
+
+  publish:
+    name: Version GitHub (brouillon)
+    needs: [build, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Récupérer les installeurs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: databridge-*
+          path: dist
+          merge-multiple: true
+
+      - name: Sommes SHA-256 et documents joints
+        run: |
+          set -euo pipefail
+          cp LICENSE THIRD_PARTY_NOTICES.md dist/
+          cd dist
+          sha256sum DataBridge-* LICENSE THIRD_PARTY_NOTICES.md > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Créer la version en brouillon
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'NOTES'
+          Installeurs construits par GitHub Actions à partir de cette étiquette. Voir CHANGELOG.md.
+
+          **À lire avant d'installer**
+          - Les MongoDB Database Tools (`mongodump`, `mongorestore`) ne sont pas inclus : à installer séparément.
+          - macOS : sauf mention contraire, application signée « ad hoc », non notarisée. Gatekeeper bloque le premier lancement : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».
+          - Windows : installeur non signé, avertissement SmartScreen attendu ; Smart App Control peut le bloquer.
+          - Windows, Linux et macOS Intel sont EXPÉRIMENTAUX et n'ont jamais été testés.
+          - Vérifiez chaque fichier avec `SHA256SUMS.txt` avant de l'installer. Attestation de provenance : `gh attestation verify <fichier> --repo RyanElr/databridge`.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            --verify-tag \
+            --title "DataBridge $GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            dist/*

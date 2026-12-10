@@ -1,0 +1,3 @@
+2026-12-10T11:28:57.098+0100	writing `dbx_test_src.huge` to "archive `c.gz`"
+2026-12-10T11:28:58.574+0100	signal 'interrupt' received; attempting to shut down
+2026-12-10T11:28:58.584+0100	Failed: error writing data for collection `dbx_test_src.huge` to disk: received termination signal

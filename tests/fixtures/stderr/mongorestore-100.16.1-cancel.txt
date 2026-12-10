@@ -1,0 +1,9 @@
+2026-12-10T11:28:58.623+0100	preparing collections to restore from
+2026-12-10T11:28:58.625+0100	reading metadata for `dbx_test_dstc.huge` from "archive `huge.gz`"
+2026-12-10T11:28:58.655+0100	restoring `dbx_test_dstc.huge` from "archive `huge.gz`"
+2026-12-10T11:29:00.599+0100	signal 'interrupt' received; attempting to shut down
+2026-12-10T11:29:00.601+0100	terminating read on `dbx_test_dstc.huge`
+2026-12-10T11:29:00.601+0100	finished restoring `dbx_test_dstc.huge` (485017 documents, 0 failures)
+2026-12-10T11:29:00.601+0100	Failed: dbx_test_dstc.huge: error restoring from archive `huge.gz`: received termination signal
+2026-12-10T11:29:00.601+0100	485017 document(s) restored successfully. 0 document(s) failed to restore.
+2026-12-10T11:29:00.601+0100	demux finishing when there are still outs (1)

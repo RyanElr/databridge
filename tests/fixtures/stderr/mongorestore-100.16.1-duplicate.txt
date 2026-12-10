@@ -1,0 +1,7 @@
+2026-12-10T11:29:16.427+0100	preparing collections to restore from
+2026-12-10T11:29:16.429+0100	reading metadata for `dbx_test_dst1.small` from "archive `all.gz`"
+2026-12-10T11:29:16.430+0100	restoring to existing collection `dbx_test_dst1.small` without dropping
+2026-12-10T11:29:16.430+0100	restoring `dbx_test_dst1.small` from "archive `all.gz`"
+2026-12-10T11:29:16.441+0100	finished restoring `dbx_test_dst1.small` (0 documents, 3 failures)
+2026-12-10T11:29:16.441+0100	Failed: dbx_test_dst1.small: error restoring from archive `all.gz`: bulk write exception: write errors: [E11000 duplicate key error collection: dbx_test_dst1.small index: _id_ dup key: { _id: ObjectId('6b1a7e8fc8d20d4fb5be413c') }, E11000 duplicate key error collection: dbx_test_dst1.small index: _id_ dup key: { _id: ObjectId('6b1a7e8fc8d20d4fb5be413d') }, E11000 duplicate key error collection: dbx_test_dst1.small index: _id_ dup key: { _id: ObjectId('6b1a7e8fc8d20d4fb5be413e') }]
+2026-12-10T11:29:16.441+0100	0 document(s) restored successfully. 3 document(s) failed to restore.

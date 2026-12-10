@@ -1,0 +1,81 @@
+{
+  "$schema": "./node_modules/app-builder-lib/scheme.json",
+  "appId": "io.github.ryanelr.databridge",
+  "productName": "DataBridge",
+  "copyright": "Copyright © 2026 RyanElr",
+  "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+  "directories": {
+    "output": "release",
+    "buildResources": "build"
+  },
+  "files": [
+    "package.json",
+    "dist-electron/**/*",
+    "!node_modules/**/*"
+  ],
+  "afterPack": "./scripts/after-pack.mjs",
+  "asar": true,
+  "npmRebuild": false,
+  "nodeGypRebuild": false,
+  "buildDependenciesFromSource": false,
+  "electronFuses": {
+    "runAsNode": false,
+    "enableCookieEncryption": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "onlyLoadAppFromAsar": true
+  },
+  "mac": {
+    "category": "public.app-category.developer-tools",
+    "target": [
+      "dmg",
+      "zip"
+    ],
+    "identity": "-",
+    "hardenedRuntime": false,
+    "gatekeeperAssess": false,
+    "icon": "build/icon.png"
+  },
+  "dmg": {
+    "writeUpdateInfo": false
+  },
+  "win": {
+    "target": [
+      "nsis"
+    ],
+    "icon": "build/icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "artifactName": "${productName}-${version}-win-${arch}.${ext}"
+  },
+  "linux": {
+    "target": [
+      "AppImage",
+      "deb"
+    ],
+    "category": "Development",
+    "icon": "build/icon.png",
+    "executableName": "databridge",
+    "synopsis": "Migration, sauvegarde et comparaison de bases MongoDB en local",
+    "description": "Application locale pour migrer, sauvegarder, restaurer et comparer des bases MongoDB (expérimental sous Linux).",
+    "maintainer": "RyanElr",
+    "vendor": "RyanElr"
+  },
+  "publish": null,
+  "extraResources": [
+    {
+      "from": "LICENSE",
+      "to": "LICENSE"
+    },
+    {
+      "from": "THIRD_PARTY_NOTICES.md",
+      "to": "THIRD_PARTY_NOTICES.md"
+    }
+  ],
+  "deb": {
+    "packageName": "databridge"
+  }
+}
