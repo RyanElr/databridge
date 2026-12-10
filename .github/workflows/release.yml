@@ -157,6 +157,9 @@ jobs:
   attest:
     name: Attestation de provenance
     needs: build
+    # GitHub refuse les attestations sur un dépôt privé appartenant à un compte personnel :
+    # la tâche est sautée tant que le dépôt est privé, sans bloquer le brouillon de version.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -184,6 +187,7 @@ jobs:
   publish:
     name: Version GitHub (brouillon)
     needs: [build, attest]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.attest.result == 'success' || needs.attest.result == 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
