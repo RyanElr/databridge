@@ -72,7 +72,7 @@ tests/
 
 | Sujet | Choix | Justification |
 |---|---|---|
-| Node | `engines: ">=22.13"` (Node 24 LTS recommandé) | Le projet a été développé sous Node 23.11, qui n'est plus maintenu : le README recommande Node 24 LTS. |
+| Node | `engines: ">=22.13"` (Node 24 LTS recommandé) | Le projet a été développé sous Node 23.11, qui n'est plus maintenu : [docs/installation.md](installation.md) recommande Node 24 LTS. |
 | Next.js | 16.x stable, version exacte épinglée, React 19, App Router, `runtime = 'nodejs'` partout | Avec Next 15, remplacer `proxy.ts` par `middleware.ts`. `serverExternalPackages: ['mongodb','@napi-rs/keyring']`. |
 | SQLite | `node:sqlite`, chargé par `process.getBuiltinModule('node:sqlite')` | Aucun module natif à compiler sur les 3 OS. `getBuiltinModule` évite que le bundler tente de l'empaqueter. ExperimentalWarning à filtrer. Tout passe par `history/sqlite.ts` : revenir à better-sqlite3 resterait une modification d'un seul fichier. |
 | Coffre OS | `@napi-rs/keyring` | Au démarrage, test écriture/lecture/suppression d'une entrée. En cas d'échec, bascule sur `SessionSecretStore` (`Map` en mémoire perdue à l'arrêt) avec bandeau d'avertissement. Service `databridge`, compte = `connectionId` (les entrées enregistrées sous l’ancien nom du service sont reprises à la lecture, cf. `LEGACY_SECRET_SERVICE` et `LegacyFallbackSecretStore`). |
@@ -305,7 +305,9 @@ Côté client, la SSE est lue par `fetch` + `ReadableStream` (pour envoyer l'en-
    - Les rapports n'exportent que les `_id` en EJSON et les chemins de champs, **jamais les valeurs**.
    - Annulable entre deux lots.
 
-## H. Risques et limites (à reprendre dans le README)
+## H. Risques et limites
+
+> Ces limites sont reprises dans [securite.md](securite.md#limites-connues).
 
 - Pas de cohérence instantanée : `--oplog` ne fonctionne qu'avec un dump de toute l'instance. Les écritures concurrentes sont détectées, pas empêchées ; une fois détectées, la vérification échoue à tous les niveaux (voir F, étape 5).
 - Le secret de session ne couvre pas un programme du même compte qui lit l'environnement du processus ou le stockage du navigateur.
