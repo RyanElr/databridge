@@ -10,7 +10,9 @@ describe('installHints : libellés alignés sur l’écran Réglages', () => {
       if (/Réglages/.test(text)) expect(text).toMatch(/Réglages > Dossier des outils MongoDB/);
     }
     expect(installHints('darwin').steps.join(' ')).toMatch(/Réglages > Dossier des outils MongoDB/);
-    // Les commandes shell restent telles quelles.
-    expect(installHints('darwin').commands).toEqual(['brew tap mongodb/brew', 'brew install mongodb-database-tools']);
+    // macOS : l'archive officielle d'abord (aucun Xcode requis), Homebrew seulement en alternative.
+    expect(installHints('darwin').commands).toEqual([]);
+    expect(installHints('darwin').steps[0]).toMatch(/archive macOS/);
+    expect(installHints('darwin').steps.join(' ')).toMatch(/Homebrew peut exiger une version récente de Xcode/);
   });
 });

@@ -29,13 +29,13 @@ export function hintPlatform(platform: NodeJS.Platform = process.platform): Hint
 const HINTS: Readonly<Record<HintPlatform, InstallHint>> = Object.freeze({
   macos: {
     platform: 'macos',
-    title: 'Installer les outils MongoDB avec Homebrew',
-    commands: ['brew tap mongodb/brew', 'brew install mongodb-database-tools'],
+    title: 'Installer les outils MongoDB sous macOS',
+    commands: [],
     steps: [
-      'Ouvrir le Terminal.',
-      'Exécuter : brew tap mongodb/brew && brew install mongodb-database-tools',
-      'Vérifier : mongodump --version (version 100.9 ou ultérieure).',
-      'Si les outils MongoDB sont installés ailleurs, indiquer leur dossier dans Réglages > Dossier des outils MongoDB.',
+      'Télécharger l’archive macOS (.zip) des MongoDB Database Tools depuis la page officielle, en choisissant arm64 (Apple Silicon) ou x86_64 (Intel).',
+      'Décompresser l’archive : elle contient un dossier bin avec mongodump et mongorestore.',
+      'Indiquer ce dossier bin dans Réglages > Dossier des outils MongoDB, puis relancer la détection.',
+      'Autre possibilité, avec Homebrew : brew tap mongodb/brew && brew install mongodb-database-tools. Homebrew peut exiger une version récente de Xcode ; l’archive officielle n’en a pas besoin.',
     ],
     url: TOOLS_DOWNLOAD_URL,
   },

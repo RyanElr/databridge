@@ -65,8 +65,9 @@ const HINT_META: Record<HintPlatform, { node: NodeJS.Platform; label: string; no
     node: 'darwin',
     label: 'macOS',
     notes: [
-      'Nécessite Homebrew. Les outils MongoDB sont installés dans /opt/homebrew/bin (Apple silicon) ou /usr/local/bin (Intel).',
-      'Vérifier ensuite avec : mongodump --version',
+      'Télécharger l’archive macOS (.zip) depuis la page officielle, en arm64 (Apple Silicon) ou x86_64 (Intel), puis la décompresser.',
+      'Indiquer ci-dessus le dossier bin de l’archive (il contient mongodump et mongorestore), puis relancer la détection.',
+      'Autre possibilité, avec Homebrew : brew tap mongodb/brew && brew install mongodb-database-tools. Homebrew peut exiger une version récente de Xcode ; l’archive officielle n’en a pas besoin.',
     ],
   },
   windows: {

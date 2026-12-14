@@ -53,6 +53,9 @@ describe('adaptateur de détection des outils', () => {
     expect(currentPlatform('aix')).toBe('other');
     const hints = allInstallHints('linux');
     expect(hints.map((h) => h.os)).toEqual(['linux', 'macos', 'windows']);
-    expect(hints.find((h) => h.os === 'macos')?.commands).toContain('brew install mongodb-database-tools');
+    const mac = hints.find((h) => h.os === 'macos');
+    expect(mac?.commands).toEqual([]);
+    expect(mac?.notes[0]).toMatch(/archive macOS/);
+    expect(mac?.notes.join(' ')).toMatch(/Homebrew peut exiger une version récente de Xcode/);
   });
 });

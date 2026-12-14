@@ -117,7 +117,8 @@ describe('toolLocator : validation des candidats', () => {
 
 describe('installHints', () => {
   it('donne des instructions par OS', () => {
-    expect(installHints('darwin').commands.join(' ')).toContain('brew install mongodb-database-tools');
+    expect(installHints('darwin').steps.join(' ')).toContain('brew install mongodb-database-tools');
+    expect(installHints('darwin').steps[0]).toMatch(/archive macOS/);
     expect(installHints('win32').commands.join(' ')).toContain('winget install MongoDB.DatabaseTools');
     expect(installHints('linux').steps.join(' ')).toMatch(/\.deb.*\.rpm/);
   });
